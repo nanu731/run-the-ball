@@ -1,4 +1,4 @@
-// Usage: node render-plays.mjs PIXELFX_DIRECTORY PORTFOLIO_DIRECTORY
+// Usage: node animations/render-plays.mjs PIXELFX_DIRECTORY PORTFOLIO_DIRECTORY
 // PixelFX paints at native pixel resolution. Sharp is already in the site toolchain.
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { sequences } from './sequences.mjs';
+import { sequences } from '../analysis/sequences.mjs';
 
 // Independent enumeration of paths, tracking how many stops kept time moving.
 function score(plan, clock, risk, live = 0) {
