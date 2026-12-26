@@ -30,3 +30,17 @@ Each path starts on second down with one timeout. Scores and turnovers end the p
 At zero for both inputs, pass/run/run scores on 91.4% of modeled possessions and run/pass/run on 90.9%. A 2% pass turnover assumption reverses their order. The observed zero in 106 passes leaves room for that risk. The test enumerates paths across all slider settings. The portfolio uses a copy of sequences.mjs.
 
 This exercise holds field position, play rates and defensive behavior fixed, ignores penalties and excludes any Patriots reply. It estimates touchdown chances under those assumptions. It cannot rank the Lockette slant against another route or establish the best way to win the game.
+
+## PixelFX replays
+
+The five fictional scenes illustrate a successful handoff and an intercepted pass. They use generic players, simplified spacing and invented scenery. They do not reconstruct player tracking or simulate the probability model.
+
+To render the 160-frame sheets, supply the PixelFX 0.3.1 library directory and the portfolio checkout that already includes Sharp. The command writes five WebP files in the portfolio's public directory. The site checks their hashes in its prepared-project manifest. Review new renders before updating those hashes.
+
+```sh
+node render-plays.mjs "$PIXELFX_LIBRARY" "$PORTFOLIO"
+```
+
+The viewer displays 360 × 200 frames at 20 frames per second. The first four styles switch from run to pass at four seconds. Parallel plays shows both throughout. Playback starts on request.
+
+PixelFX is by Patch and Hugo Duprez (MIT). The renderer uses the installed library without bundling its runtime.
