@@ -3,7 +3,7 @@
 [RunTheBall.mdx](RunTheBall.mdx) is the editable article for the NSL Analytics portfolio. It composes two Astro components.
 
 - [GoalLine.astro](GoalLine.astro) uses the same [decision tree](../analysis/sequences.mjs) on the server and in the browser. The baseline figures remain readable when JavaScript is disabled.
-- [Replay.astro](Replay.astro) provides the canvas and playback controls. [replay.js](replay.js) loads the selected sheet, seeks by frame and discards late responses after a style change. [replay.css](replay.css) uses the portfolio’s fonts and colors.
+- [Replay.astro](Replay.astro) provides one canvas and button per play. [replay.js](replay.js) loads only Parallel Plays and tracks each timeline independently. [replay.css](replay.css) uses the portfolio’s fonts and colors.
 
 The article uses the host’s Astro layout, MDX integration and global CSS. The hosting repository manages its homepage, shared navigation and deployment exports separately.
 
@@ -17,7 +17,7 @@ From the analysis repository root, set `PIXELFX_LIBRARY` to the directory contai
 node animations/render-plays.mjs "$PIXELFX_LIBRARY" "$PORTFOLIO"
 ```
 
-Each sheet contains 160 frames in ten columns and sixteen rows. The viewer draws one 360 × 200 frame at a time at 20 frames per second. The first four styles show a hypothetical scoring run followed by an intercepted pass. **Parallel Plays** opens by default and shows both paths together. A reader starts playback.
+Each sheet contains 160 frames in ten columns and sixteen rows. The viewer reads the fifth sheet at 20 frames per second. Each 360 × 200 frame contains the run in rows 0–97 and the pass in rows 102–199. The first four sheets are design studies.
 
 The scenes use fictional players and simplified routes. The renderer draws the same outcomes at every slider setting. The calculator alone responds to the probabilities.
 
@@ -37,6 +37,6 @@ import { frontmatter, Content } from '../run-the-ball/site/RunTheBall.mdx';
 
 Run `npm run build` in the host checkout. Serve its `dist/` directory over HTTP and visit `/goal-line-preview/`. The preview route is for local verification. The portfolio maintains its public project route separately.
 
-Check that the page opens on Parallel Plays at frame zero. Use the keyboard to change turnover risk to 2%. Run → pass → run should lead at 90.4%. Reset should restore the original 91.4% result for pass → run → run. If a sheet fails to load, the seek control should return to zero and Retry should load the selected style.
+Check that both plays start paused. Play and pause each in turn, then start both and replay one. The other should keep its own position. Use the keyboard to change turnover risk to 2%. Run → pass → run should lead at 90.4%. Reset should restore the original 91.4% result for pass → run → run. If the sheet fails to load, either Retry button should restore both fields.
 
 PixelFX credits Patch and Hugo Duprez under the MIT license. This repository contains the custom rendering code. It does not bundle the PixelFX runtime, the generated sheets or the source CSV.

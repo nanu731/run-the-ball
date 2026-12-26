@@ -3,31 +3,14 @@ import './replay.css';
 ---
 
 <figure id="play-reel" hidden aria-label="Goal-line play illustrations">
-  <div class="toolbar">
-    <label for="play-style">Replay style</label>
-    <select id="play-style">
-      <option value="1">01 • Playbook</option>
-      <option value="2">02 • Sideline arcade</option>
-      <option value="3">03 • Storm in slow motion</option>
-      <option value="4">04 • Neon end zone</option>
-      <option value="5" selected>05 • Parallel plays</option>
-    </select>
+  <div data-play="run" data-offset="0">
+    <canvas width="360" height="98" role="img" aria-label="In a hypothetical run, a runner takes the handoff across the goal line."></canvas>
+    <button type="button" disabled aria-label="Play run">Play</button>
   </div>
-  <canvas
-    width="360"
-    height="200"
-    role="img"
-    aria-label="A runner takes a handoff over the goal line in a hypothetical play. On the pass, a defender cuts in front of the receiver and takes the ball."
-  ></canvas>
-  <div class="toolbar">
-    <button type="button" disabled>Play</button>
-    <input type="range" min="0" max="159" value="0" disabled aria-label="Replay position" />
-    <span role="status"></span>
+  <div data-play="pass" data-offset="102">
+    <canvas width="360" height="98" role="img" aria-label="On the pass, a defender cuts in front of the receiver for an interception."></canvas>
+    <button type="button" disabled aria-label="Play pass">Play</button>
   </div>
-  <figcaption>
-    The run shows one possible outcome. The pass shows how a defender can cut in front of the
-    receiver. These illustrations use fictional players and simplified routes.
-  </figcaption>
 </figure>
 
 <script src="./replay.js"></script>

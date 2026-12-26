@@ -68,7 +68,7 @@ The model treats all retained failures except incompletions as inbounds stops. I
 
 ## Replays and site integration
 
-[Site setup](site/README.md) explains how to render the sheets and preview the article in the portfolio. Parallel Plays opens by default. The successful run is hypothetical. The players, scenery and routes are illustrations.
+[Site setup](site/README.md) explains how to render the sheets and preview the article in the portfolio. Parallel Plays lets readers play the run and the pass independently. The successful run is hypothetical. The players, scenery and routes are illustrations.
 
 ## Game sources
 
