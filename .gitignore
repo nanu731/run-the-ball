@@ -169,8 +169,9 @@ conda-meta/
 # Rope project settings
 .ropeproject
 
-# mkdocs/Zensical documentation
-/site
+# Keep the study source in site/ and ignore generated Astro files.
+.astro/
+node_modules/
 
 # mypy
 .mypy_cache/

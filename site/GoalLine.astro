@@ -1,0 +1,152 @@
+---
+import { sequences } from '../analysis/sequences.mjs';
+
+const plans = ['Pass → Run → Run', 'Run → Pass → Run', 'Run → Run → Run'];
+---
+<figure class="figure" id="goal-line">
+  <h2>Chance of a touchdown</h2>
+  <div class="label scale"><span>0%</span><span>50%</span><span>100%</span></div>
+  {sequences().map((value, i) => (
+    <div class="plan">
+      <div class="line">
+        <strong>{plans[i]}</strong>
+        <span class="numeric">{(100 * value).toFixed(1)}%</span>
+      </div>
+      <svg aria-hidden="true" width="100%" height="16">
+        <rect width="100%" height="100%" fill="var(--sand)" />
+        <rect class="score" width={value * 100 + '%'} height="100%" fill="currentColor" />
+        <line x1="50%" x2="50%" y2="100%" stroke="var(--cream)" stroke-width="2" />
+      </svg>
+    </div>
+  ))}
+  <div class="controls" hidden>
+    <div class="assumption">
+      <div class="line">
+        <label for="clock">Chance of a fourth-down snap after two inbounds stops</label>
+        <output for="clock">0%</output>
+      </div>
+      <input id="clock" type="range" min="0" max="100" value="0" />
+    </div>
+    <div class="assumption">
+      <div class="line">
+        <label for="risk">Turnover risk per pass play</label>
+        <output for="risk">0%</output>
+      </div>
+      <input id="risk" type="range" min="0" max="10" value="0" />
+    </div>
+    <button type="button">Reset assumptions</button>
+  </div>
+  <p role="status" class="result">Pass first leads by 0.5 percentage points over run, pass, run.</p>
+  <figcaption>
+    <span class="label">Figure 01 · Super Bowl XLIX</span>
+    Read each row from second through fourth down. A score or turnover ends the sequence.
+    The opening case gives Seattle no fourth-down snap after two inbounds stops and uses the sample’s zero pass turnovers.
+  </figcaption>
+</figure>
+
+<script>
+  import { sequences } from '../analysis/sequences.mjs';
+
+  const chart = document.querySelector<HTMLElement>('#goal-line')!;
+  const clock = chart.querySelector<HTMLInputElement>('#clock')!;
+  const risk = chart.querySelector<HTMLInputElement>('#risk')!;
+  const names = ['A second-down pass', 'A third-down pass', 'Three straight runs'];
+
+  function update() {
+    for (const input of [clock, risk]) {
+      input.setAttribute('aria-valuetext', input.value + '%');
+      chart.querySelector<HTMLOutputElement>(`output[for="${input.id}"]`)!.value =
+        input.value + '%';
+    }
+    const values = sequences(clock.valueAsNumber / 100, risk.valueAsNumber / 100);
+    chart.querySelectorAll('.plan').forEach((row, i) => {
+      row.querySelector('.numeric')!.textContent = (100 * values[i]).toFixed(1) + '%';
+      row.querySelector('.score')!.setAttribute('width', 100 * values[i] + '%');
+    });
+    const [first, second] = [0, 1, 2].sort((a, b) => values[b] - values[a]);
+    const gap = (values[first] - values[second]) * 100;
+    const margin = gap < 0.1 ? 'less than 0.1' : gap.toFixed(1);
+    chart.querySelector('.result')!.textContent =
+      `${names[first]} ${first === 2 ? 'lead' : 'leads'} by ${margin} percentage ${margin === '1.0' ? 'point' : 'points'} over ${names[second].toLowerCase()}.`;
+  }
+  chart.addEventListener('input', update);
+  chart.querySelector('button')!.addEventListener('click', () => {
+    clock.value = risk.value = '0';
+    update();
+  });
+  update();
+  chart.querySelector<HTMLElement>('.controls')!.hidden = false;
+</script>
+
+<style>
+  figure {
+    border-block: var(--rule) solid currentColor;
+    padding-block: var(--space-m);
+  }
+  .line,
+  .scale {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-s);
+  }
+  .plan {
+    margin-top: var(--space-xs);
+  }
+  svg {
+    display: block;
+    margin-top: var(--space-3xs);
+  }
+  .numeric,
+  output {
+    font-family: var(--font-numeric);
+    font-variant-numeric: tabular-nums;
+  }
+  .controls:not([hidden]) {
+    display: grid;
+    gap: var(--space-s);
+    margin-block: var(--space-m);
+  }
+  .assumption {
+    font-weight: 600;
+  }
+  input {
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+  button {
+    justify-self: start;
+    min-height: 44px;
+    padding-inline: var(--space-s);
+    font: inherit;
+    color: var(--green);
+    background: transparent;
+    border: var(--rule) solid;
+    cursor: pointer;
+  }
+  button:hover {
+    color: var(--cream);
+    background: var(--green);
+  }
+  :is(input, button):focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .result {
+    font-weight: 700;
+    margin-block: var(--space-m) 0;
+  }
+  @media (min-width: 48rem) {
+    .controls:not([hidden]) {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-m);
+    }
+    .assumption {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+  }
+</style>

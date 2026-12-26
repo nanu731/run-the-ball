@@ -1,0 +1,64 @@
+---
+title: Run the Ball
+description: How Seattle’s last timeout shaped the choice between Marshawn Lynch and a pass before Malcolm Butler’s interception in Super Bowl XLIX.
+question: Should Seattle have handed the ball to Marshawn Lynch?
+dataset: nflverse play-by-play
+method: Decision tree
+seasons: "2014"
+repo: https://github.com/nanu731/run-the-ball
+compact: true
+metadataInBody: true
+---
+
+import Replay from './Replay.astro';
+import GoalLine from './GoalLine.astro';
+
+<div class="band prose-band"><div class="band-inner at-edge">
+
+**New England 28, Seattle 24.** With 26 seconds left in Super Bowl XLIX, Seattle faced second and goal at the one with one timeout. Russell Wilson threw a quick slant to Ricardo Lockette. Malcolm Butler intercepted it.
+
+Rewind to the snap. If Lynch gets stuffed, Seattle can spend its timeout. If he gets stuffed again, can the offense line up for fourth down? An incomplete pass stops the clock for free, so Seattle can use all three downs.
+
+<Replay />
+
+<GoalLine />
+
+</div></div>
+
+<div class="band prose-band band--green"><div class="band-inner at-step">
+
+## Why the order matters
+
+Assume Seattle can't get a fourth-down snap after two inbounds stops and use the sample's zero pass turnovers. Passing first gives Seattle a **91.4%** chance to score in this model. Running first and passing on third gives **90.9%**. Both plans leave room for two carries if the pass falls incomplete.
+
+Now set pass turnover risk to **2%**. Running first takes the lead, **90.4% to 89.8%**. If Lynch scores on second down, Wilson never has to risk the throw.
+
+Three straight runs depend on the clock. Give Seattle a fourth-down snap every time and that plan climbs from **81.9% to 91.6%**. The timeout explains why a pass belonged in the discussion. It leaves the choice of receiver and route open.
+
+</div></div>
+
+<div class="band prose-band"><div class="band-inner at-deep">
+
+## What happened from the one?
+
+Across the 2014 regular season, NFL offenses scored on **122 of 210 runs** (58.1%) and **61 of 106 pass plays** (57.5%) from the opponent’s one. Lynch scored on one of five such carries. Five tries tell us little about his chances against New England.
+
+The teams chose when to throw. They faced different fronts, used different personnel and had different amounts of time. Those league averages give us a starting point. They cannot tell us how the Patriots would have defended a handoff on this snap.
+
+## How the calculation works
+
+Take three runs with no time for a fourth-down snap. Use the same league rates on each down. Of the 210 runs, 122 scored and two lost the ball. That leaves 86 cases in which Seattle gets another try. Apply the same scoring rate to those 86 chances and the total reaches 81.9%.
+
+Of the 106 pass plays, 41 ended incomplete and four other plays fell short. None ended in a turnover. Zero in this sample still leaves uncertainty. The risk slider turns a share of incompletions into turnovers while holding the touchdown rate fixed.
+
+The model treats every other failed play that retains possession as an inbounds stop. It keeps the ball at the one even after a loss, assumes the same rates on every down and ignores penalties. It measures the chance Seattle scores a touchdown. New England’s chance to answer falls outside the calculation.
+
+## Sources and code
+
+[Seattle’s account of Pete Carroll’s decision](https://www.seahawks.com/news/six-things-we-learned-from-seahawks-head-coach-pete-carroll-on-710-espn-s-116326) describes the slant. [Bill Belichick’s explanation](https://www.nfl.com/news/bill-belichick-explains-no-timeout-at-end-of-super-bowl-0ap3000000468110) covers the Patriots’ goal-line defense and the running clock.
+
+The [2014 nflverse play-by-play file](https://github.com/nflverse/nflverse-data/releases/tag/pbp) supplies the game situation and league counts. The comparison uses regular-season runs and passes on downs one through four, including sacks with passes and scrambles with runs. It excludes the playoffs, including Butler’s interception.
+
+[Reproduce the counts and test the decision tree on GitHub](https://github.com/nanu731/run-the-ball).
+
+</div></div>
