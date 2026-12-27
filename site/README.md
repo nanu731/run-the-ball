@@ -45,12 +45,6 @@ PixelFX credits Patch and Hugo Duprez under the MIT license. This repository con
 
 [The scoring paths](../analysis/paths.mjs) enumerate mutually exclusive ways to score. Each letter is a factor in a path. For example, ISR is an incompletion, a stopped run and a scoring run. The clock factor C enters only after two inbounds stops. The sum of all path probabilities is the expected value of the touchdown indicator.
 
-[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. To preview one design, use exactly one call in GoalLine.astro and rebuild the preview above.
+[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. The comparison dialog shows the expected touchdowns per 1,000 drives for each plan. Select a down to isolate its contribution and see the scoring paths. Expected counts use unrounded probabilities.
 
-- `attachBreakdown(chart, 'ledger')` shows all scoring paths by down inline.
-- `attachBreakdown(chart, 'tree')` groups them by the outcome on second down in a dialog.
-- `attachBreakdown(chart, 'field')` shows expected counts per 1,000 drives and expandable equations.
-
-Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the independent recursive model across the full slider grid.
-
-Three additional dialog variants share the same factors and scoring paths. Pass `'flow'` to trace second-down branches, `'dots'` to highlight scoring downs across 1,000 expected drives, or `'compare'` to compare the selected plan with both alternatives. Selecting a row isolates that group and shows its math. The visual counts use the full underlying probabilities before rounding.
+Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the recursive model across the full slider grid.
