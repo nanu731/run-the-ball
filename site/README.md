@@ -45,6 +45,6 @@ PixelFX credits Patch and Hugo Duprez under the MIT license. This repository con
 
 [The scoring paths](../analysis/paths.mjs) enumerate mutually exclusive ways to score. Each letter is a factor in a path. For example, ISR is an incompletion, a stopped run and a scoring run. The clock factor C enters only after two inbounds stops. The sum of all path probabilities is the expected value of the touchdown indicator.
 
-[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. The comparison dialog shows the expected touchdowns per 1,000 drives for each plan. Select a down to isolate its contribution and see the scoring paths. Expected counts use unrounded probabilities.
+[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. The full-screen dialog uses [conditional branches](trees.mjs) to explain each plan. The optional second argument to `attachBreakdown` selects the outline (1), bracket (2), guided outcomes (3), flows (4) or scoring routes (5). Branch probabilities multiply along a path. The tipping points use straight-line intersections with one assumption fixed at a whole percent.
 
 Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the recursive model across the full slider grid.
