@@ -36,6 +36,11 @@ function render(plan, mode, clock, risk) {
   };
   const parts = contributions(plan, rates);
   const total = sum(parts);
+  const symbols = `<dl class="symbols">${[...(plan === 2 ? 'RSC' : 'RSPBITC')].map(key =>
+      `<div><dt><b>${key}</b> · ${names[key]}</dt><dd>${values[key]}</dd></div>`).join('')}</dl>`;
+  if (views.includes(mode)) {
+    return visual(plan, mode, rates, risk) + symbols + inputs(plan, risk);
+  }
   const rows = mode === 'tree' ? '' : paths[plan].map((group, i) => {
     const math = group.map(path => equation(path, rates)).join('');
     const title = `<span>${downs[i]} down</span><strong>${pct(parts[i])}</strong>`;
@@ -56,8 +61,7 @@ function render(plan, mode, clock, risk) {
     <div class="key">${parts.map((n,i)=>`<span>${downs[i]} · ≈${Math.round(n*1000)}</span>`).join('')}<span>No TD · ≈${1000-count}</span></div>
     <p>Expected counts round separately and may not add to the total. Open a down for the math.</p></div>`;
   return `<p>${why[plan]}</p>
-    <dl class="symbols">${[...(plan === 2 ? 'RSC' : 'RSPBITC')].map(key =>
-      `<div><dt><b>${key}</b> · ${names[key]}</dt><dd>${values[key]}</dd></div>`).join('')}</dl>
+    ${symbols}
     ${field}
     <div class="steps">${tree || rows}</div>
     <p>Touchdown contributions by down, from second to fourth</p>
@@ -67,7 +71,7 @@ function render(plan, mode, clock, risk) {
 }
 
 export function attachBreakdown(chart, mode = 'ledger') {
-  const modal = mode === 'tree';
+  const modal = mode === 'tree' || views.includes(mode);
   const panel = document.createElement(modal ? 'dialog' : 'div');
   panel.className = 'math-panel ' + mode;
   panel.id = 'math-panel';
@@ -79,6 +83,16 @@ export function attachBreakdown(chart, mode = 'ledger') {
   }
   chart.append(panel);
   const body = panel.querySelector('.math-body');
+  body.addEventListener('toggle', event => {
+    const selected = event.target;
+    if (!selected.matches('.branch')) return;
+    const branches = [...body.querySelectorAll('.branch')];
+    if (selected.open) branches.forEach(b => { if (b !== selected) b.open = false; });
+    const index = branches.findIndex(b => b.open);
+    body.querySelectorAll('[data-group]').forEach(group => {
+      group.setAttribute('opacity', index < 0 || index === Number(group.dataset.group) ? 1 : .13);
+    });
+  }, true);
   const reset = chart.querySelector('.controls button');
   const rows = [...chart.querySelectorAll('.plan')];
   let active = -1;
@@ -125,7 +139,10 @@ export function attachBreakdown(chart, mode = 'ledger') {
       active = i;
       body.replaceChildren();
       refresh();
-      if (modal) panel.showModal();
+      if (modal) {
+        panel.showModal();
+        panel.scrollTop = 0;
+      }
       else {
         row.after(panel);
         if (button.getBoundingClientRect().top < 0) button.scrollIntoView({block:'center'});
@@ -143,4 +160,104 @@ export function attachBreakdown(chart, mode = 'ledger') {
   chart.addEventListener('input', refresh);
   reset.addEventListener('click', refresh);
   refresh();
+}
+
+const views = ['flow', 'dots', 'compare'];
+const plans = ['Pass → Run → Run', 'Run → Pass → Run', 'Run → Run → Run'];
+const paints = ['#105638', '#237d86', '#b96716', '#c6b799'];
+const perThousand = chance => Math.round(1000 * chance);
+
+function strip(parts) {
+  let x = 0;
+  const bars = parts.map((n, i) => {
+    const left = x;
+    x += n;
+    return `<rect data-group="${i}" x="${left*100}%" width="${n*100}%" height="100%" fill="${paints[i]}"/>`;
+  });
+  return `<svg class="band-count" aria-hidden="true" width="100%" height="18">${bars.join('')}</svg>`;
+}
+
+// Widths are probabilities. Each source splits into scoring and non-scoring paths.
+function flowDiagram(branches) {
+  const total = sum(branches.map(b => b.score));
+  const ends = [0, total * 160 + 16];
+  let start = 0;
+  const ribbons = branches.map(({share, score}, i) => {
+    let y = start;
+    start += share * 160 + 8;
+    return [score, share - score].map((n, j) => {
+      const h = n * 160;
+      const a = y;
+      const b = ends[j];
+      ends[j] += h;
+      y += h;
+      return `<path data-group="${i}" fill="${j ? paints[3] : paints[i]}" d="M0 ${a} C148 ${a} 152 ${b} 300 ${b} v${h} C152 ${b+h} 148 ${a+h} 0 ${a+h}Z"/>`;
+    }).join('');
+  });
+  return `<div class="flow-map"><svg aria-hidden="true" viewBox="0 0 300 184" preserveAspectRatio="none">${ribbons.join('')}</svg>
+    <div><strong>${perThousand(total)} TD</strong><span>${1000-perThousand(total)} no TD</span></div></div>`;
+}
+
+// Round cumulative boundaries so exactly 1,000 dots are drawn.
+function dotDiagram(parts) {
+  let cumulative = 0;
+  let start = 0;
+  const groups = [...parts, 1-sum(parts)].map((n, i) => {
+    cumulative += n;
+    const end = perThousand(cumulative);
+    let dots = '';
+    for (let k = start; k < end; k++) {
+      dots += `M${(k%50)*10+5} ${Math.floor(k/50)*10+5}h.01`;
+    }
+    start = end;
+    return `<path data-group="${i}" stroke="${paints[i]}" d="${dots}"/>`;
+  });
+  return `<svg class="dot-map" aria-hidden="true" viewBox="0 0 500 200" stroke-width="7.5" stroke-linecap="round">${groups.join('')}</svg>`;
+}
+
+function visual(plan, mode, rates, risk) {
+  const parts = contributions(plan, rates);
+  const total = sum(parts);
+  const count = perThousand(total);
+  const detail = (title, group, color, intro) => `<details class="branch shade-${color}">
+    <summary>${title}</summary><div class="branch-body">${intro}
+      ${group.map(path => equation(path, rates)).join('')}</div></details>`;
+  let graphic;
+  if (mode === 'flow') {
+    const branches = (plan === 0 ? ['P','I','B'] : ['R','S']).map(key => {
+      const group = paths[plan].flat().filter(p => p.startsWith(key));
+      return {label:names[key], group, share:rates[key], score:sum(group.map(p=>probability(p,rates)))};
+    });
+    const turnover = plan === 0 ? risk : 2/210;
+    if (turnover > 0) branches.push({label:'Turnover', group:[], share:turnover, score:0});
+    graphic = `<div class="viz-caption">Second down → End of drive</div>${flowDiagram(branches)}
+      <p>Follow each second-down result to the right. Sand shows drives without a touchdown. Select a branch to trace it.</p>
+      ${branches.map(({label,group,share,score},i) => detail(
+        `<span>${label}</span><b>${perThousand(share)} → ${perThousand(score)} TD</b>`, group, label === 'Turnover' ? 3 : i,
+        `Of the ${perThousand(share)} drives in this branch, about ${perThousand(share-score)} finish without scoring.`
+      )).join('')}`;
+  } else if (mode === 'dots') {
+    graphic = `<div class="viz-caption">One dot per modeled drive</div>${dotDiagram(parts)}
+      <p>Select a down to highlight its touchdowns. Sand marks the ${1000-count} drives without a touchdown.</p>
+      ${parts.map((n,i) => detail(`<span>${downs[i]} down</span><b>${perThousand(n)} TD · ${pct(n)}</b>`, paths[plan][i], i,
+        i === 2 && n === 0 ? 'Two stops leave no time for another snap at this setting.' : ''
+      )).join('')}`;
+  } else {
+    graphic = `<div class="viz-caption">Expected touchdowns per 1,000 drives</div>
+      ${plans.map((name,i) => {
+        const other = contributions(i,rates);
+        const diff = 1000 * (sum(other)-total);
+        return `<div class="compare-plan ${plan===i?'chosen':''}"><div><strong>${name}</strong><b>${perThousand(sum(other))} TD</b></div>
+          ${strip(other)}<small>${i===plan?'Selected plan':Math.abs(diff)<.05?'Even with selected plan':Math.abs(diff).toFixed(1)+(diff>0?' more':' fewer')+' than selected'}</small></div>`;
+      }).join('')}
+      <p>Sand shows drives without a touchdown. Select a down to compare how often each plan scores on that play.</p>
+      ${parts.map((n,i)=>detail(`<span>${downs[i]} down</span><b>${perThousand(n)} TD</b>`,paths[plan][i],i,
+        plans.map((name,j)=>`<div class="split"><span>${name}</span><b>${pct(contributions(j,rates)[i])}</b></div>`).join('')+
+        '<p>Selected plan</p>')).join('')}`;
+  }
+  return `<div class="viz-hero"><strong>≈ ${count}</strong> touchdowns in 1,000 drives</div>
+    <p>${why[plan]}</p>${graphic}
+    <p class="fine">Expected counts and differences use unrounded rates. Displayed counts may differ by one after rounding.</p>
+    <div class="total">${parts.map(n=>pct(n)).join(' + ')} ≈ <strong>${pct(total,1)}</strong></div>
+    <p>From left to right, the terms show the chances of scoring on second, third and fourth down. Multiply along a path and add the scoring paths. A touchdown counts as 1 and every other outcome as 0. The average is the chance of a touchdown.</p>`;
 }

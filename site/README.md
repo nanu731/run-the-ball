@@ -52,3 +52,5 @@ PixelFX credits Patch and Hugo Duprez under the MIT license. This repository con
 - `attachBreakdown(chart, 'field')` shows expected counts per 1,000 drives and expandable equations.
 
 Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the independent recursive model across the full slider grid.
+
+Three additional dialog variants share the same factors and scoring paths. Pass `'flow'` to trace second-down branches, `'dots'` to highlight scoring downs across 1,000 expected drives, or `'compare'` to compare the selected plan with both alternatives. Selecting a row isolates that group and shows its math. The visual counts use the full underlying probabilities before rounding.

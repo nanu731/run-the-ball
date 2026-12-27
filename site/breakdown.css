@@ -67,3 +67,48 @@
 }
 #goal-line .math-panel .symbols :is(dt,dd) {margin:0;font-size:.95rem}
 #goal-line .math-panel .symbols div {padding:.2rem 0}
+
+/* Focused probability views */
+#goal-line dialog:is(.flow,.dots,.compare) header {
+  position:sticky;top:0;z-index:1;
+}
+#goal-line dialog:is(.flow,.dots,.compare) {width:min(39rem,96vw);scroll-padding-top:6rem}
+.math-panel .viz-hero {margin-top:1rem;line-height:1.1;font-size:1.3rem}
+.math-panel .viz-hero strong {font:600 clamp(2.1rem,6vw,3rem)/1 Plex,monospace}
+.math-panel .viz-caption {
+  border-top:1px solid; padding:.8rem 0; font:600 .87rem/1.4 Plex,monospace;
+  text-transform:uppercase; letter-spacing:.04em
+}
+.math-panel .dot-map {display:block;width:100%;max-height:12rem}
+.math-panel .flow-map {display:flex;gap:.65rem;align-items:stretch}
+.math-panel .flow-map svg {width:0;flex:1;height:10rem}
+.math-panel .flow-map div {display:flex;flex-direction:column;justify-content:space-between;font:1rem Plex,monospace}
+.math-panel .flow-map span {color:#695436}
+.math-panel .branch {border-top:1px solid var(--sand)}
+#goal-line .branch summary,.math-panel .split,.math-panel .compare-plan>div {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .55rem;
+  justify-content:space-between;padding:.35rem 0;
+}
+#goal-line .branch summary {text-decoration:none;list-style:none}
+.math-panel .branch summary::-webkit-details-marker {display:none}
+.math-panel .branch summary span {text-decoration:underline;text-underline-offset:.2rem;flex:1 1 7rem}
+.math-panel .branch summary::before {
+  content:'';width:.8rem;height:.8rem;border-radius:50%;background:var(--paint);
+}
+.math-panel .shade-0 {--paint:#105638}
+.math-panel .shade-1 {--paint:#237d86}
+.math-panel .shade-2 {--paint:#b96716}
+.math-panel .shade-3 {--paint:#c6b799}
+.math-panel .branch summary::after {content:'+';font-size:1.3rem}
+.math-panel .branch[open] summary::after {content:'−'}
+.math-panel .branch-body {padding:.4rem .7rem .9rem;border-left:3px solid var(--paint);margin-bottom:.65rem}
+.math-panel .branch b,.math-panel .compare-plan b {font:600 .96rem/1.45 Plex,monospace}
+.math-panel .compare-plan {padding:.35rem .75rem;margin:.3rem 0}
+.math-panel .chosen {outline:2px solid}
+.math-panel .band-count {display:block;background:#c6b799}
+.math-panel .compare-plan small,#goal-line .math-panel .fine {font-size:.93rem}
+@media(max-width:30rem) {
+  #goal-line .branch summary {display:grid;grid-template-columns:auto 1fr auto}
+  .math-panel .branch summary b {grid-column:2}
+  .math-panel .branch summary::after {grid-column:3;grid-row:1/3}
+}
