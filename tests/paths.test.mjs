@@ -1,0 +1,17 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { contributions, factors } from '../analysis/paths.mjs';
+import { sequences } from '../analysis/sequences.mjs';
+
+test('down contributions reproduce all 3,333 calculator results', () => {
+  for (let c = 0; c <= 100; c++) {
+    for (let t = 0; t <= 10; t++) {
+      const rates = factors(c / 100, t / 100);
+      sequences(c / 100, t / 100).forEach((expected, plan) => {
+        const parts = contributions(plan, rates);
+        assert.ok(parts.every(x => x >= 0));
+        assert.ok(Math.abs(parts.reduce((a, b) => a + b) - expected) < 1e-12);
+      });
+    }
+  }
+});
