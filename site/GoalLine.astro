@@ -3,153 +3,75 @@ import { sequences } from '../analysis/sequences.mjs';
 
 const plans = ['Pass → Run → Run', 'Run → Pass → Run', 'Run → Run → Run'];
 ---
-<figure class="figure" id="goal-line">
-  <h2>Chance of a touchdown</h2>
-  <div class="label scale"><span>0%</span><span>50%</span><span>100%</span></div>
-  {sequences().map((value, i) => (
-    <div class="plan">
-      <div class="line">
-        <strong>{plans[i]}</strong>
-        <span class="numeric">{(100 * value).toFixed(1)}%</span>
-      </div>
-      <svg aria-hidden="true" width="100%" height="16">
-        <rect width="100%" height="100%" fill="var(--sand)" />
-        <rect class="score" width={value * 100 + '%'} height="100%" fill="currentColor" />
-        <line x1="50%" x2="50%" y2="100%" stroke="var(--cream)" stroke-width="2" />
-      </svg>
-    </div>
-  ))}
-  <div class="controls" hidden>
-    <div class="assumption">
-      <div class="line">
-        <label for="clock">Chance of a fourth-down snap after two inbounds stops</label>
-        <output for="clock">0%</output>
-      </div>
-      <input id="clock" type="range" min="0" max="100" value="0" />
-    </div>
-    <div class="assumption">
-      <div class="line">
-        <label for="risk">Turnover risk per pass play</label>
-        <output for="risk">0%</output>
-      </div>
-      <input id="risk" type="range" min="0" max="10" value="0" />
-    </div>
-    <button type="button">Reset assumptions</button>
+<section id="goal-line" aria-labelledby="board-title">
+  <div class="call-head">
+    <h2 id="board-title">The play call</h2>
+    <span class="eyeline">Select a plan · TD probability</span>
   </div>
-  <p role="status" class="result">Pass first leads by 0.5 percentage points over run, pass, run.</p>
-  <figcaption>
-    <span class="label">Figure 01 · Super Bowl XLIX</span>
-    Read each row from second through fourth down. A score or turnover ends the sequence.
-    The opening case gives Seattle no fourth-down snap after two inbounds stops and uses the sample’s zero pass turnovers.
-  </figcaption>
-</figure>
+  <div class="plans" role="group" aria-label="Select a play sequence">
+    {sequences().map((chance, i) => (
+      <button type="button" class="plan" data-plan={i} aria-pressed={i === 0} disabled>
+        <span class="strategy">{plans[i]}</span>
+        <strong>{(100 * chance).toFixed(1)}%</strong>
+        <span class="leader" hidden={i !== 0}>Best</span>
+      </button>
+    ))}
+  </div>
+  <div class="interactive" hidden>
+    <div id="by-down" class="addition" hidden>
+      <div class="sums"></div>
+      <button type="button" class="show-proof">Trace every path ↓</button>
+    </div>
+    <div class="chalk">
+      <div class="play-header">
+        <span><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 13Q20-9 38 13Q20 35 2 13ZM12 13H28M16 10V16M20 10V16M24 10V16"/></svg>
+          Choose an outcome · Chances at each step</span>
+        <button type="button" class="restart">↺ Start over</button>
+      </div>
+      <div class="turf">
+        <div class="end-zone" aria-hidden="true">End zone</div>
+        <svg class="lines" aria-hidden="true"></svg>
+        <div class="lanes"></div>
+      </div>
+      <div tabindex="-1" class="path-summary" role="status" aria-atomic="true"></div>
+    </div>
+    <details class="arithmetic" hidden>
+      <summary>How the scoring paths add up</summary>
+      <div class="proof"></div>
+    </details>
+    <div class="assumption-head">
+      <h3>What changes the call?</h3>
+      <button type="button" class="restore">Reset assumptions</button>
+    </div>
+    <p class="baseline">The opening case uses the sample’s zero pass turnovers and assumes no fourth-down snap after two inbounds stops. Test both assumptions below.</p>
+    <div class="knobs">
+      <div class="knob">
+        <div><label for="risk">Turnover risk per pass</label><output for="risk">0%</output></div>
+        <div class="rail"><svg aria-hidden="true"></svg><input id="risk" aria-describedby="risk-note" type="range" min="0" max="10" value="0" /></div>
+        <div class="limits"><span>0%</span><span>10%</span></div>
+        <p id="risk-note"></p>
+      </div>
+      <div class="knob">
+        <div><label for="clock">Fourth-down snap after two inbounds stops</label><output for="clock">0%</output></div>
+        <div class="rail"><svg aria-hidden="true"></svg><input id="clock" aria-describedby="clock-note" type="range" min="0" max="100" value="0" /></div>
+        <div class="limits"><span>0%</span><span>100%</span></div>
+        <p id="clock-note"></p>
+      </div>
+    </div>
+    <div class="range-legend"><span>Leading plan</span><b>Pass first</b><b>Run then pass</b><b>Three runs</b></div>
+  </div>
+  <div class="verdict" role="status">
+    <strong>Pass first leads by 0.55 percentage points.</strong>
+    <p>The opening case assumes zero pass turnovers and no fourth-down snap after two inbounds stops.</p>
+  </div>
+  <details class="crossovers" hidden>
+    <summary>Exact tipping points</summary>
+    <div class="pairwise"></div>
+  </details>
+</section>
 
 <script>
   import './breakdown.css';
   import { attachBreakdown } from './breakdown.mjs';
-  import { sequences } from '../analysis/sequences.mjs';
-
-  const chart = document.querySelector<HTMLElement>('#goal-line')!;
-  const clock = chart.querySelector<HTMLInputElement>('#clock')!;
-  const risk = chart.querySelector<HTMLInputElement>('#risk')!;
-  const names = ['A second-down pass', 'A third-down pass', 'Three straight runs'];
-
-  function update() {
-    for (const input of [clock, risk]) {
-      input.setAttribute('aria-valuetext', input.value + '%');
-      chart.querySelector<HTMLOutputElement>(`output[for="${input.id}"]`)!.value =
-        input.value + '%';
-    }
-    const values = sequences(clock.valueAsNumber / 100, risk.valueAsNumber / 100);
-    chart.querySelectorAll('.plan').forEach((row, i) => {
-      row.querySelector('.numeric')!.textContent = (100 * values[i]).toFixed(1) + '%';
-      row.querySelector('.score')!.setAttribute('width', 100 * values[i] + '%');
-    });
-    const [first, second] = [0, 1, 2].sort((a, b) => values[b] - values[a]);
-    const gap = (values[first] - values[second]) * 100;
-    const margin = gap < 0.1 ? 'less than 0.1' : gap.toFixed(1);
-    chart.querySelector('.result')!.textContent =
-      `${names[first]} ${first === 2 ? 'lead' : 'leads'} by ${margin} percentage ${margin === '1.0' ? 'point' : 'points'} over ${names[second].toLowerCase()}.`;
-  }
-  chart.addEventListener('input', update);
-  chart.querySelector('.controls button')!.addEventListener('click', () => {
-    clock.value = risk.value = '0';
-    update();
-  });
-  update();
-  chart.querySelector<HTMLElement>('.controls')!.hidden = false;
-  attachBreakdown(chart);
+  attachBreakdown(document.querySelector('#goal-line'));
 </script>
-
-<style>
-  figure {
-    border-block: var(--rule) solid currentColor;
-    padding-block: var(--space-m);
-  }
-  .line,
-  .scale {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--space-s);
-  }
-  .plan {
-    margin-top: var(--space-xs);
-  }
-  svg {
-    display: block;
-    margin-top: var(--space-3xs);
-  }
-  .numeric,
-  output {
-    font-family: var(--font-numeric);
-    font-variant-numeric: tabular-nums;
-  }
-  .controls:not([hidden]) {
-    display: grid;
-    gap: var(--space-s);
-    margin-block: var(--space-m);
-  }
-  .assumption {
-    font-weight: 600;
-  }
-  input {
-    width: 100%;
-    height: 44px;
-    margin: 0;
-    accent-color: var(--green);
-    cursor: pointer;
-  }
-  button {
-    justify-self: start;
-    min-height: 44px;
-    padding-inline: var(--space-s);
-    font: inherit;
-    color: var(--green);
-    background: transparent;
-    border: var(--rule) solid;
-    cursor: pointer;
-  }
-  button:hover {
-    color: var(--cream);
-    background: var(--green);
-  }
-  :is(input, button):focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .result {
-    font-weight: 700;
-    margin-block: var(--space-m) 0;
-  }
-  @media (min-width: 48rem) {
-    .controls:not([hidden]) {
-      grid-template-columns: 1fr 1fr;
-      gap: var(--space-m);
-    }
-    .assumption {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-  }
-</style>

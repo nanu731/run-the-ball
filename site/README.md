@@ -2,7 +2,7 @@
 
 [RunTheBall.mdx](RunTheBall.mdx) is the editable article for the NSL Analytics portfolio. It composes two Astro components.
 
-- [GoalLine.astro](GoalLine.astro) uses the same [decision tree](../analysis/sequences.mjs) on the server and in the browser. The baseline figures remain readable when JavaScript is disabled.
+- [GoalLine.astro](GoalLine.astro) renders the baseline with [the sequence model](../analysis/sequences.mjs). The browser independently sums the scoring paths. The baseline figures remain readable when JavaScript is disabled.
 - [Replay.astro](Replay.astro) provides one canvas and button per play. [replay.js](replay.js) loads only Parallel Plays and tracks each timeline independently. [replay.css](replay.css) uses the portfolio’s fonts and colors.
 
 The article uses the host’s Astro layout, MDX integration and global CSS. The hosting repository manages its homepage, shared navigation and deployment exports separately.
@@ -45,6 +45,8 @@ PixelFX credits Patch and Hugo Duprez under the MIT license. This repository con
 
 [The scoring paths](../analysis/paths.mjs) enumerate mutually exclusive ways to score. Each letter is a factor in a path. For example, ISR is an incompletion, a stopped run and a scoring run. The clock factor C enters only after two inbounds stops. The sum of all path probabilities is the expected value of the touchdown indicator.
 
-[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. The full-screen dialog uses [conditional branches](trees.mjs) to explain each plan. The optional second argument to `attachBreakdown` selects the outline (1), bracket (2), guided outcomes (3), flows (4) or scoring routes (5). Branch probabilities multiply along a path. The tipping points use straight-line intersections with one assumption fixed at a whole percent.
+[The inline field](breakdown.mjs) follows one example path through the [decision tree](trees.mjs). Each button shows the chance of its outcome given that the snap was reached. A terminal node ends the path. Two inbounds stops insert the clock decision before fourth down. The SVG connectors are decorative and follow the positions of the actual buttons. Narrow layouts use a vertical timeline.
+
+Selecting a plan reveals its touchdown contribution by down. The scoring math lists every scoring path and can trace it on the field. The highlight always follows the highest unrounded plan total, independently of the selection. The slider tracks mark where the leading plan changes. Pairwise tipping points are linear intersections with one input fixed at a whole percent.
 
 Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the recursive model across the full slider grid.

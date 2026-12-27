@@ -13,31 +13,35 @@ metadataInBody: true
 import Replay from './Replay.astro';
 import GoalLine from './GoalLine.astro';
 
-<div class="band prose-band"><div class="band-inner at-edge">
+<div class="band"><div class="band-inner band-inner--wide at-edge">
 
-**New England 28, Seattle 24.** With 26 seconds left in Super Bowl XLIX, Seattle faced second and goal at the one with one timeout. Russell Wilson threw a quick slant to Ricardo Lockette. Malcolm Butler intercepted it.
+<div class="game-strip" aria-label="Super Bowl XLIX game situation">
+  <small class="bowl">Super Bowl XLIX</small>
+  <div><small>New England</small><b>28</b></div>
+  <div class="sea"><small>Seattle</small><b>24</b></div>
+  <div class="situation"><span>Q4 · 0:26</span><span>2nd &amp; goal · NE 1</span><span>1 timeout</span></div>
+</div>
 
-Rewind to the snap. If Lynch gets stuffed, Seattle can spend its timeout. If he gets stuffed again, can the offense line up for fourth down? An incomplete pass stops the clock for free, so Seattle can use all three downs.
-
-<Replay />
+<div class="goal-intro">
+  <p>Malcolm Butler intercepted Russell Wilson’s slant to Ricardo Lockette. Before the snap, Seattle could plan for three tries. An incompletion would leave time for two carries. Two runs stopped inbounds could cost Seattle its final play.</p>
+  <p><strong>A narrow edge for passing first.</strong> Teams had no turnovers on 106 pass plays from the one in the 2014 regular season. Replace one incompletion with a turnover and the two plans with a pass tie.</p>
+</div>
 
 <GoalLine />
 
 </div></div>
 
-<div class="band prose-band band--green"><div class="band-inner at-step">
+<div class="band prose-band"><div class="band-inner at-edge">
 
 ## Why the order matters
 
-Assume Seattle can't get a fourth-down snap after two inbounds stops and use the sample's zero pass turnovers. Passing first gives Seattle a **91.4%** chance to score in this model. Running first and passing on third gives **90.9%**. Both plans leave room for two carries if the pass falls incomplete.
+At the opening settings, passing on second down leads by **0.55 percentage points**. The edge disappears at about **0.94% turnover risk per pass**. At 2% risk, running first and passing on third leads **90.4% to 89.8%**. Lynch can score before Wilson has to risk a throw.
 
-Now set pass turnover risk to **2%**. Running first takes the lead, **90.4% to 89.8%**. If Lynch scores on second down, Wilson never has to risk the throw.
+Three runs become the best option at that same 2% risk only if Seattle has better than a **96.1% chance** of snapping the ball again after two stops. The practical question for the sideline is whether the offense can get set that reliably without a timeout.
 
-Three straight runs depend on the clock. Give Seattle a fourth-down snap every time and that plan climbs from **81.9% to 91.6%**. The timeout explains why a pass belonged in the discussion. It leaves the choice of receiver and route open.
+Pete Carroll liked Seattle’s three-receiver matchup against New England’s goal-line personnel. The numbers here compare the order of the calls. They cannot measure that matchup or settle whether the slant was the right route.
 
-</div></div>
-
-<div class="band prose-band"><div class="band-inner at-deep">
+<Replay />
 
 ## What happened from the one?
 
@@ -47,9 +51,9 @@ The teams chose when to throw. They faced different fronts, used different perso
 
 ## How the calculation works
 
-Take three runs with no time for a fourth-down snap. Use the same league rates on each down. Of the 210 runs, 122 scored and two lost the ball. That leaves 86 cases in which Seattle gets another try. Apply the same scoring rate to those 86 chances and the total reaches 81.9%.
+Take three runs with no time for a fourth-down snap. Use the same league rates on each down. Of the 210 runs, 122 scored and two lost the ball. That leaves 86 runs that ended short with possession retained. Apply the same scoring rate to those 86 chances and the total reaches 81.9%.
 
-Of the 106 pass plays, 41 ended incomplete and four other plays fell short. None ended in a turnover. Zero in this sample still leaves uncertainty. The risk slider turns a share of incompletions into turnovers while holding the touchdown rate fixed.
+Of the 106 pass plays, 41 ended incomplete. Three sacks and one completion lost yardage. None ended in a turnover. Zero in this sample still leaves uncertainty. The risk slider turns a share of incompletions into turnovers while holding the touchdown rate fixed.
 
 The model treats every other failed play that retains possession as an inbounds stop. It keeps the ball at the one even after a loss, assumes the same rates on every down and ignores penalties. It measures the chance Seattle scores a touchdown. New England’s chance to answer falls outside the calculation.
 
