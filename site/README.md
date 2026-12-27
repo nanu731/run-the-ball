@@ -40,3 +40,15 @@ Run `npm run build` in the host checkout. Serve its `dist/` directory over HTTP 
 Check that both plays start paused. Play and pause each in turn, then start both and replay one. The other should keep its own position. Use the keyboard to change turnover risk to 2%. Run → pass → run should lead at 90.4%. Reset should restore the original 91.4% result for pass → run → run. If the sheet fails to load, either Retry button should restore both fields.
 
 PixelFX credits Patch and Hugo Duprez under the MIT license. This repository contains the custom rendering code. It does not bundle the PixelFX runtime, the generated sheets or the source CSV.
+
+## Compare touchdown calculations
+
+[The scoring paths](../analysis/paths.mjs) enumerate mutually exclusive ways to score. Each letter is a factor in a path. For example, ISR is an incompletion, a stopped run and a scoring run. The clock factor C enters only after two inbounds stops. The sum of all path probabilities is the expected value of the touchdown indicator.
+
+[The breakdown component](breakdown.mjs) adds buttons after the calculator initializes. To preview one design, use exactly one call in GoalLine.astro and rebuild the preview above.
+
+- `attachBreakdown(chart, 'ledger')` shows all scoring paths by down inline.
+- `attachBreakdown(chart, 'tree')` groups them by the outcome on second down in a dialog.
+- `attachBreakdown(chart, 'field')` shows expected counts per 1,000 drives and expandable equations.
+
+Run `node --test tests/*.test.mjs` to compare the explanations with the calculator and the independent recursive model across the full slider grid.

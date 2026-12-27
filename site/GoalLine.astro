@@ -45,6 +45,8 @@ const plans = ['Pass → Run → Run', 'Run → Pass → Run', 'Run → Run → 
 </figure>
 
 <script>
+  import './breakdown.css';
+  import { attachBreakdown } from './breakdown.mjs';
   import { sequences } from '../analysis/sequences.mjs';
 
   const chart = document.querySelector<HTMLElement>('#goal-line')!;
@@ -70,12 +72,13 @@ const plans = ['Pass → Run → Run', 'Run → Pass → Run', 'Run → Run → 
       `${names[first]} ${first === 2 ? 'lead' : 'leads'} by ${margin} percentage ${margin === '1.0' ? 'point' : 'points'} over ${names[second].toLowerCase()}.`;
   }
   chart.addEventListener('input', update);
-  chart.querySelector('button')!.addEventListener('click', () => {
+  chart.querySelector('.controls button')!.addEventListener('click', () => {
     clock.value = risk.value = '0';
     update();
   });
   update();
   chart.querySelector<HTMLElement>('.controls')!.hidden = false;
+  attachBreakdown(chart);
 </script>
 
 <style>
