@@ -1,4 +1,4 @@
-import { paths, factors, contributions, probability, ranking } from '../analysis/paths.mjs';
+import { paths, factors, contributions, probability, ranking, tippingPoints } from '../analysis/paths.mjs';
 
 const downs = ['2nd', '3rd', '4th'];
 const pct = (value, digits = 2) => (100 * value).toFixed(digits) + '%';
@@ -54,6 +54,9 @@ export function attachBreakdown(chart) {
   panel.id = 'math-panel';
   panel.setAttribute('aria-labelledby', 'math-title');
   panel.innerHTML = '<header><h3 id="math-title"></h3><button type="button">Close</button></header><p class="leader-note" role="status"></p><div class="math-body"></div>';
+  const guide = document.createElement('div');
+  guide.className = 'threshold-guide';
+  chart.querySelector('.result').after(guide);
   chart.append(panel);
   const body = panel.querySelector('.math-body');
   body.addEventListener('toggle', event => {
@@ -109,14 +112,19 @@ export function attachBreakdown(chart) {
       button.setAttribute('aria-expanded', String(active >= 0 && button === opener));
       if (i === active) panel.querySelector('h3').textContent = name + ' · ' + value;
     });
+    const wasOpen = guide.querySelector('details')?.open;
+    guide.innerHTML = thresholdGuide(Math.round(clock * 100), Math.round(risk * 100));
+    guide.querySelector('details').open = Boolean(wasOpen);
     if (active < 0) return;
     // Keep the reader's place while the calculations change underneath.
+    guide.remove();
     const expanded = [...body.querySelectorAll('details')].map(item => item.open);
     const top = panel.scrollTop;
     body.innerHTML = render(active, rates, risk, rank.best);
     body.querySelectorAll('details').forEach((item, i) => {
       item.open = expanded[i] ?? false;
     });
+    body.querySelector('.compare-plan:last-of-type').after(guide);
     panel.scrollTop = top;
   }
 
@@ -125,6 +133,7 @@ export function attachBreakdown(chart) {
     const trigger = opener;
     active = -1;
     panel.close();
+    chart.querySelector('.result').after(guide);
     home.replaceWith(controls);
     labels.forEach((label, i) => label.textContent = originals[i]);
     reset.textContent = resetText;
@@ -203,4 +212,53 @@ function visual(plan, rates, best) {
     ${graphic}<p>${why[plan]}</p>
     <p class="fine">Expected counts and differences use unrounded rates. Displayed counts may differ by one after rounding.</p>
     <p>Multiply along a path and add the scoring paths. A touchdown counts as 1 and every other outcome as 0. The average is the chance of a touchdown.</p>`;
+}
+
+const planColors = ['#13563a','#236888','#994616'];
+const planLabels = ['Pass first','Run then pass','Three runs'];
+
+function thresholdGuide(clock, risk) {
+  const axes = [
+    ['risk', 'Pass turnover risk', risk, clock, 'fourth-down chance'],
+    ['clock', 'Fourth down after two stops', clock, risk, 'pass risk'],
+  ];
+  const rows = axes.map(([axis, label, current, fixed, assumption]) => {
+    const {max, first, crossings} = tippingPoints(axis, fixed);
+    const shifts = crossings.filter(c => c.leading);
+    const segments = [{at:0, after:first}, ...shifts];
+    const x = value => 100 * value / max;
+    const bars = segments.map(({at,after}, i) => {
+      const end = segments[i+1]?.at ?? max;
+      return `<rect x="${x(at)}%" y="9" height="13" width="${x(end-at)}%" fill="${planColors[after]}"/>`;
+    });
+    const marker = x(current);
+    const summary = shifts.length
+      ? shifts.map(({at,before,after}) => `${planLabels[before]} → <b>≈ ${at.toFixed(4)}%</b> → ${planLabels[after]}`).join('<br>')
+      : `${planLabels[first]} leads throughout this range.`;
+    return `<div class="threshold-row" data-axis="${axis}">
+      <div class="threshold-label"><strong>${label}</strong><b>${current}%</b></div>
+      <small>Holding ${assumption} at ${fixed}%</small>
+      <svg width="100%" height="30" aria-hidden="true">
+        ${bars.join('')}
+        ${shifts.map(c=>`<line x1="${x(c.at)}%" x2="${x(c.at)}%" y1="6" y2="25" stroke="#fff" stroke-width="2"/>`).join('')}
+        <line x1="${marker}%" x2="${marker}%" y1="1" y2="29" stroke="white" stroke-width="6"/>
+        <line x1="${marker}%" x2="${marker}%" y1="1" y2="29" stroke="#151b17" stroke-width="3"/>
+      </svg>
+      <div class="threshold-scale"><span>0%</span><span>${max}%</span></div>
+      <div class="threshold-change">${summary}</div></div>`;
+  });
+  return `<div class="threshold-title">Where the lead changes</div>
+    <div class="threshold-key">${planLabels.map((name,i)=>`<span class="key-${i}">${name}</span>`).join('')}</div>
+    <small>The black line marks your setting. Each color shows which plan leads.</small>
+    ${rows.join('')}
+    <details class="threshold-details"><summary>Exact tipping points for every pair</summary>
+      <p>At each threshold the two plans tie. With one assumption fixed, each plan’s touchdown chance follows a straight line. We solve for the intersection between slider steps. These are model thresholds, not measured NFL rates.</p>
+      ${axes.map(([axis,label,,fixed,assumption])=>{
+        const {crossings}=tippingPoints(axis,fixed);
+        return `<strong>${label} at ${fixed}% ${assumption}</strong><ul>${crossings.map(({at,before,after,leading,fraction}) =>
+          `<li>${planLabels[after]} overtakes ${planLabels[before].toLowerCase()} above <b>(${fraction[0]} / ${fraction[1]})%</b> (≈ ${at.toFixed(4)}%). ${leading ? 'The lead changes.' : 'The leader stays the same.'}</li>`
+        ).join('') || '<li>No crossover in range.</li>'}</ul>`;
+      }).join('')}
+      <small>Pairs omitted from a list never cross within that slider’s range.</small>
+    </details>`;
 }

@@ -144,3 +144,31 @@ html:has(dialog.compare[open]) {overflow:hidden}
 }
 #goal-line .plan.leading .score {fill:var(--green)}
 #goal-line .plan:not(.leading) .score {fill:#47756a}
+
+#goal-line .threshold-guide {
+  margin:1.25rem 0; padding:1rem 0; border-block:2px solid var(--green);
+  font:1.05rem/1.4 Source,Georgia,serif; overflow-wrap:anywhere;
+}
+.threshold-title {font-size:1.32rem;font-weight:700}
+.threshold-key,.threshold-label,.threshold-scale {display:flex;justify-content:space-between;flex-wrap:wrap;gap:.3rem .8rem}
+.threshold-key {justify-content:flex-start;margin:.65rem 0 .3rem;font-weight:bold}
+.threshold-key span::before {
+  content:'';display:inline-block;width:.72rem;height:.72rem;
+  background:var(--plan-color);margin-right:.35rem
+}
+.threshold-key .key-0 {--plan-color:#13563a}
+.threshold-key .key-1 {--plan-color:#236888}
+.threshold-key .key-2 {--plan-color:#994616}
+.threshold-row {margin:.85rem 0;padding-top:.75rem;border-top:1px solid var(--sand)}
+.threshold-row svg {display:block;overflow:visible;margin:.25rem 0 0}
+.threshold-scale,.threshold-guide b {font:600 .93rem/1.45 Plex,monospace}
+.threshold-guide small,.threshold-scale {font-size:.93rem}
+.threshold-change {margin-top:.35rem}
+.threshold-change b,.threshold-label b {white-space:nowrap}
+#goal-line .threshold-details summary {
+  min-height:44px;box-sizing:border-box;padding:.65rem 0;
+  cursor:pointer;text-decoration:underline;text-underline-offset:.18em
+}
+.threshold-details summary:focus-visible {outline:3px solid var(--accent)}
+.threshold-details ul {margin:.4rem 0 1rem;padding-left:1.25rem}
+.threshold-details li {margin-bottom:.6rem}
